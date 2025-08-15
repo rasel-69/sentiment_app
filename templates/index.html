@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Movie Review Sentiment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-gray-50 text-gray-900">
+    <div class="max-w-3xl mx-auto p-6">
+      <header class="mb-6">
+        <h1 class="text-3xl font-bold tracking-tight">Review Sentiment</h1>
+        <p class="text-red-600">Enter a review.</p>
+      </header>
+
+      <!-- Flash messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="space-y-2 mb-4">
+            {% for category, message in messages %}
+              <div class="rounded-xl p-3 text-sm {{ 'bg-red-100 text-red-800' if category=='error' else 'bg-blue-100 text-blue-800' }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form action="/" method="POST" class="bg-white rounded-2xl shadow p-5 space-y-4">
+        <label class="block">
+          <span class="block text-sm font-medium mb-2">Review</span>
+          <textarea name="review" rows="5" placeholder="Type or paste a movie review here..." class="w-full rounded-xl border border-gray-300 p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>{{ request.form.review or '' }}</textarea>
+        </label>
+
+        <fieldset class="block">
+          <legend class="block text-sm font-medium mb-2">Actual Label</legend>
+          <div class="flex items-center gap-4">
+            <label class="inline-flex items-center gap-2">
+              <span>(1) Positive</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+              <span>(0) Negative</span>
+            </label>
+          </div>
+        </fieldset>
+
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Submit</button>
+        </div>
+      </form>
+
+      {% if result %}
+        <section class="mt-6 grid gap-4">
+          <div class="bg-white rounded-2xl shadow p-5">
+            <h2 class="text-xl font-semibold mb-3">Prediction</h2>
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="rounded-xl border p-4">
+                <p class="text-sm text-gray-600">Predicted</p>
+                <p class="text-2xl font-bold mt-1">{{ result.pred_label_name }}</p>
+                {% if result.confidence is not none %}
+                  <p class="text-sm text-gray-600 mt-1">Confidence: {{ result.confidence }}%</p>
+                {% endif %}
+              </div>
+
+              <div class="rounded-xl border p-4">
+                <p class="text-sm text-gray-600">Actual</p>
+                <p class="text-2xl font-bold mt-1">{{ result.actual_name or '—' }}</p>
+                {% if result.is_correct is not none %}
+                  <p class="text-sm mt-1 {{ 'text-green-700' if result.is_correct else 'text-red-700' }}">
+                    {{ 'Matched ' if result.is_correct else 'Mismatched ' }}
+                  </p>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <p class="text-sm text-gray-600 mb-1">Review</p>
+              <p class="whitespace-pre-wrap rounded-xl border p-4">{{ result.review }}</p>
+            </div>
+          </div>
+        </section>
+      {% endif %}
+
+      <footer class="mt-10 text-center text-sm text-gray-500">
+        <p>Model file: <code>{{ MODEL_PATH or 'stacking_catboost_model.pkl' }}</code></p>
+      </footer>
+    </div>
+  </body>
+</html>
